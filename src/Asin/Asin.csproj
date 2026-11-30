@@ -10,7 +10,7 @@
     <Company>Asin</Company>
     <Copyright>Copyright (c) 2026 Asin</Copyright>
     <Description>Official .NET SDK for the Asin Amazon price tracking API.</Description>
-    <PackageTags>amazon-api;price-tracking;price-history;asin;api;sdk;asin</PackageTags>
+    <PackageTags>amazon;price-tracking;price-history;asin;api;sdk;asin</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageProjectUrl>https://www.asin.dev</PackageProjectUrl>

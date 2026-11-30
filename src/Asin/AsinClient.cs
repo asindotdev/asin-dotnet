@@ -26,7 +26,7 @@ public sealed partial class AsinClient : IDisposable
     /// <summary>Tasks run at the same time by <see cref="BatchAsync{TItem, TResult}"/>.</summary>
     public const int DefaultConcurrency = 10;
 
-    /// <summary>Retries after a network error or a 408, 429, 500, 502, 503 or 504 response.</summary>
+    /// <summary>Retries after a network error or a 408, 500, 502, 503 or 504 response.</summary>
     public const int MaxRetries = 3;
 
     /// <summary>Each retry waits this many times longer than the previous one (a Retry-After header wins).</summary>
@@ -38,9 +38,12 @@ public sealed partial class AsinClient : IDisposable
     /// <summary>Longest delay between two attempts.</summary>
     public static readonly TimeSpan MaxRetryDelay = TimeSpan.FromSeconds(30);
 
-    private static readonly int[] RetryableStatuses = { 408, 429, 500, 502, 503, 504 };
+    private static readonly int[] RetryableStatuses = { 408, 500, 502, 503, 504 };
     private static readonly string[] ErrorMessageKeys = { "error", "message", "error_message", "detail" };
     private static readonly Regex PathParameter = new(@"\{([^}]+)\}", RegexOptions.Compiled);
+
+    // Null parameters are never sent; this value is sent as an explicit JSON null in a request body.
+    private static readonly object ExplicitNull = new();
 
     private readonly string _apiKey;
     private readonly string _baseUrl;
@@ -113,6 +116,24 @@ public sealed partial class AsinClient : IDisposable
         RequestOptions? options = null,
         CancellationToken cancellationToken = default) =>
         SendAsync((method ?? string.Empty).ToUpperInvariant(), path, parameters, options, expectJson: false, cancellationToken);
+
+    /// <summary>
+    /// Removes a product's target price: sends <c>PATCH /products/{id}</c> with the body <c>{"target_price": null}</c>.
+    /// </summary>
+    /// <remarks><c>PATCH /products/{id}</c></remarks>
+    /// <param name="id">product_id returned when the product was added.</param>
+    /// <param name="options">Per-request options.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    public Task<ApiResponse> ClearTargetPriceAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrEmpty(id))
+        {
+            throw new AsinSerializationException("The \"id\" parameter is required.", "id");
+        }
+        var endpoint = Endpoints.All["update_product"];
+        var parameters = new KeyValuePair<string, object?>[] { new("id", id), new("target_price", ExplicitNull) };
+        return SendAsync(endpoint.Methods[0], endpoint.Path, parameters, options, endpoint.Json, cancellationToken);
+    }
 
     /// <summary>
     /// Runs <paramref name="task"/> for every item with at most <paramref name="concurrency"/> tasks in flight and
@@ -261,7 +282,7 @@ public sealed partial class AsinClient : IDisposable
                 {
                     throw new AsinSerializationException($"The \"{name}\" parameter must be a finite number.", name);
                 }
-                body[name] = value;
+                body[name] = ReferenceEquals(value, ExplicitNull) ? null : value;
             }
             if (queryPairs.Count > 0)
             {
@@ -399,6 +420,7 @@ public sealed partial class AsinClient : IDisposable
     {
         JsonElement? body = null;
         string? message = null;
+        string? code = null;
         try
         {
             using var document = JsonDocument.Parse(raw.Body);
@@ -410,10 +432,16 @@ public sealed partial class AsinClient : IDisposable
         if (body is { ValueKind: JsonValueKind.Object } element)
         {
             // The API answers {"error": {"code", "message"}}.
-            if (element.TryGetProperty("error", out var nested) && nested.ValueKind == JsonValueKind.Object
-                && nested.TryGetProperty("message", out var nestedMessage) && nestedMessage.ValueKind == JsonValueKind.String)
+            if (element.TryGetProperty("error", out var nested) && nested.ValueKind == JsonValueKind.Object)
             {
-                message = nestedMessage.GetString();
+                if (nested.TryGetProperty("message", out var nestedMessage) && nestedMessage.ValueKind == JsonValueKind.String)
+                {
+                    message = nestedMessage.GetString();
+                }
+                if (nested.TryGetProperty("code", out var nestedCode) && nestedCode.ValueKind == JsonValueKind.String)
+                {
+                    code = nestedCode.GetString();
+                }
             }
             foreach (var key in ErrorMessageKeys)
             {
@@ -425,6 +453,6 @@ public sealed partial class AsinClient : IDisposable
                 }
             }
         }
-        return new AsinApiException(raw, body, message);
+        return new AsinApiException(raw, body, message, code);
     }
 }

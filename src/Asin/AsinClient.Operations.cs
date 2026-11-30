@@ -39,7 +39,7 @@ public sealed partial class AsinClient
         CallAsync("fetch_offers", parameters, options, cancellationToken);
 
     /// <summary>
-    /// Plan and remaining credits. Your plan, the credits left (monthly allowance and packs), how many products you track and the credits they use per month.
+    /// Plan and remaining credits. Your plan, the credits left (monthly allowance and packs), how many products you track and the credits they use per month, the credits each alert email costs, the days of history you can read and, on the free plan, the API and MCP requests…
     /// </summary>
     /// <remarks><c>GET /account</c></remarks>
     /// <param name="options">Per-request options.</param>
@@ -108,7 +108,7 @@ public sealed partial class AsinClient
         CallAsync("track_product", parameters, options, cancellationToken);
 
     /// <summary>
-    /// Change alerts and checks. Target price, drop alerts, check interval, or pause. Send only what changes.
+    /// Change alerts and checks. Target price, drop alerts, check interval, or pause. Send only what changes. On the free plan, alerts (price drop, back in stock, target price) email for the first 5 products added among the active ones with an alert set; the others stay t…
     /// </summary>
     /// <remarks><c>PATCH /products/{id}</c></remarks>
     /// <param name="parameters">Endpoint parameters.</param>

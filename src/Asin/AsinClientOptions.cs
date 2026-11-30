@@ -18,7 +18,7 @@ public sealed class AsinClientOptions
     /// <summary>Headers sent with every request.</summary>
     public IDictionary<string, string> Headers { get; } = new Dictionary<string, string>();
 
-    /// <summary>Retries after a network error or a 408/429/5xx response. Defaults to 3; 0 disables retries.</summary>
+    /// <summary>Retries after a network error or a 408/5xx response. Defaults to 3; 0 disables retries.</summary>
     public int? MaxRetries { get; set; }
 
     /// <summary>Delay before the first retry, growing 1.5x per retry. Defaults to 1 second.</summary>

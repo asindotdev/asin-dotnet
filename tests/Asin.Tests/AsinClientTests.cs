@@ -186,6 +186,7 @@ public sealed class AsinClientTests
         Assert.Equal(401, error.StatusCode);
         Assert.Equal("Invalid API Key", error.Message);
         Assert.Equal("Invalid API Key", error.ResponseBody!.Value.GetProperty("error").GetString());
+        Assert.Null(error.ErrorCode);
     }
 
     [Fact]
@@ -228,7 +229,7 @@ public sealed class AsinClientTests
             }
             if (calls == 2)
             {
-                var busy = Json(429, "{}");
+                var busy = Json(502, "{}");
                 busy.Headers.TryAddWithoutValidation("Retry-After", "0");
                 return busy;
             }
@@ -255,10 +256,14 @@ public sealed class AsinClientTests
         _handler.Responder = _ => Json(402, "{}");
         await Assert.ThrowsAsync<AsinApiException>(() => limited.RequestAsync("GET", "/account"));
         Assert.Equal(4, _handler.Requests.Count);
+        _handler.Responder = _ => Json(429, "{\"error\":{\"code\":\"rate_limited\",\"message\":\"Too many requests\"}}");
+        var limitedError = await Assert.ThrowsAsync<AsinApiException>(() => limited.RequestAsync("GET", "/account"));
+        Assert.Equal("rate_limited", limitedError.ErrorCode);
+        Assert.Equal(5, _handler.Requests.Count);
         _handler.Responder = _ => Json(500, "{}");
         await Assert.ThrowsAsync<AsinApiException>(
             () => limited.RequestAsync("GET", "/account", null, new RequestOptions { MaxRetries = 0 }));
-        Assert.Equal(5, _handler.Requests.Count);
+        Assert.Equal(6, _handler.Requests.Count);
     }
 
     [Theory]
@@ -285,8 +290,22 @@ public sealed class AsinClientTests
         _handler.Responder = _ => Json(402, "{\"error\":{\"code\":\"insufficient_credits\",\"message\":\"No credits left\"}}");
         var error = await Assert.ThrowsAsync<AsinApiException>(() => _client.RequestAsync("GET", "/account"));
         Assert.Equal("No credits left", error.ErrorMessage);
+        Assert.Equal("insufficient_credits", error.ErrorCode);
         _handler.Responder = _ => Json(200, "{}");
         await _client.SearchAmazonAsync(new SearchAmazonParams { Query = "wireless earbuds" });
+    }
+
+    [Fact]
+    public async Task ClearTargetPriceSendsAnExplicitNull()
+    {
+        await _client.ClearTargetPriceAsync("p1");
+        var (request, body) = _handler.Requests[0];
+        Assert.Equal("PATCH", request.Method.Method);
+        Assert.Equal("/api/v1/products/p1", request.RequestUri!.AbsolutePath);
+        Assert.Equal("{\"target_price\":null}", body);
+        await _client.UpdateProductAsync(new UpdateProductParams { Id = "p1", Paused = true });
+        Assert.Equal("{\"paused\":true}", _handler.Requests[1].Body);
+        await Assert.ThrowsAsync<AsinSerializationException>(() => _client.ClearTargetPriceAsync(""));
     }
 
     [Fact]

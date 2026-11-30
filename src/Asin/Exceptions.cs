@@ -60,12 +60,14 @@ public sealed class AsinApiException : AsinException
     /// <param name="rawResponse">The buffered response.</param>
     /// <param name="responseBody">The parsed JSON body, if any.</param>
     /// <param name="errorMessage">The "error" field of the body, if any.</param>
-    public AsinApiException(RawResponse rawResponse, JsonElement? responseBody, string? errorMessage)
+    /// <param name="errorCode">The "error.code" field of the body, if any.</param>
+    public AsinApiException(RawResponse rawResponse, JsonElement? responseBody, string? errorMessage, string? errorCode = null)
         : base(errorMessage ?? $"Asin API request failed with status {rawResponse.StatusCode}.")
     {
         RawResponse = rawResponse;
         ResponseBody = responseBody;
         ErrorMessage = errorMessage;
+        ErrorCode = errorCode;
     }
 
     /// <summary>HTTP status code.</summary>
@@ -73,6 +75,12 @@ public sealed class AsinApiException : AsinException
 
     /// <summary>The "error" (or "message") field of the JSON body, or null.</summary>
     public string? ErrorMessage { get; }
+
+    /// <summary>
+    /// The API's machine-readable error code (<c>error.code</c> in the body, such as <c>insufficient_credits</c>,
+    /// <c>product_limit</c> or <c>not_found</c>), or null when the body has none.
+    /// </summary>
+    public string? ErrorCode { get; }
 
     /// <summary>The parsed JSON body, or null when the body is not JSON.</summary>
     public JsonElement? ResponseBody { get; }

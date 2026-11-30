@@ -91,7 +91,7 @@ public sealed class GetAsinHistoryParams : IAsinParams
     public string? Marketplace { get; init; }
 
     /// <summary>
-    /// History period in days Default: 90.
+    /// History period in days. The free plan reads the last 30: history_days says which period was returned. Default: 90.
     /// </summary>
     public long? Days { get; init; }
 
@@ -138,7 +138,7 @@ public sealed class GetProductParams : IAsinParams
     public required string Id { get; init; }
 
     /// <summary>
-    /// History period in days Default: 90.
+    /// History period in days. The free plan reads the last 30: history_days says which period was returned. Default: 90.
     /// </summary>
     public long? Days { get; init; }
 
@@ -230,7 +230,7 @@ public sealed class TrackProductParams : IAsinParams
     public string? Marketplace { get; init; }
 
     /// <summary>
-    /// Email the owner when the price goes at or below this amount. null removes it.
+    /// Email the owner when the price goes at or below this amount (on the free plan, for the first 5 products with an alert). null removes it.
     /// </summary>
     public double? TargetPrice { get; init; }
 
@@ -266,7 +266,7 @@ public sealed class UpdateProductParams : IAsinParams
     public required string Id { get; init; }
 
     /// <summary>
-    /// Email the owner when the price goes at or below this amount. null removes it.
+    /// Email the owner when the price goes at or below this amount (on the free plan, for the first 5 products with an alert). null removes it.
     /// </summary>
     public double? TargetPrice { get; init; }
 
@@ -276,7 +276,7 @@ public sealed class UpdateProductParams : IAsinParams
     public long? IntervalMinutes { get; init; }
 
     /// <summary>
-    /// Email when the price drops or the product is back in stock
+    /// Email when the price drops or the product is back in stock (on the free plan, for the first 5 products with an alert)
     /// </summary>
     public bool? AlertOnDrop { get; init; }
 
