@@ -220,7 +220,7 @@ public sealed class SearchAmazonParams : IAsinParams
 public sealed class TrackProductParams : IAsinParams
 {
     /// <summary>
-    /// ASIN (B09DFCB66S) or Amazon product link
+    /// ASIN (B09DFCB66S) or Amazon product link.
     /// </summary>
     public required string Product { get; init; }
 
@@ -271,7 +271,7 @@ public sealed class UpdateProductParams : IAsinParams
     public double? TargetPrice { get; init; }
 
     /// <summary>
-    /// Minutes between two checks (1440 = daily). Checks faster than daily need a plan or a credit pack: every 60 minutes with a pack or Starter, 30 with Pro, 5 with Business. Default: 1440.
+    /// Minutes between two checks (1440 = daily). Checks faster than daily need a plan or a credit pack: every 60 minutes with a pack or Starter, 30 with Pro, 5 with Business.
     /// </summary>
     public long? IntervalMinutes { get; init; }
 

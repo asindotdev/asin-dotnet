@@ -48,7 +48,7 @@ public sealed partial class AsinClient
         CallAsync("get_account", null, options, cancellationToken);
 
     /// <summary>
-    /// Price history of any ASIN. Every price Asin read for an ASIN on a marketplace over the period, whoever tracks it, oldest first, with the lowest, highest and average of those prices. A history of more than 5000 points is thinned evenly, keeping its first and last poi…
+    /// Price history of any ASIN. Every price Asin read for an ASIN on a marketplace over the period, whoever tracks it, oldest first, with the lowest, highest and average of those prices. A price the store gave in another currency than the marketplace's isn't part of it.…
     /// </summary>
     /// <remarks><c>GET /history</c></remarks>
     /// <param name="parameters">Endpoint parameters.</param>
