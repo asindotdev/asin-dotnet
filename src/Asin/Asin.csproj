@@ -4,7 +4,7 @@
     <AssemblyName>Asin</AssemblyName>
     <RootNamespace>Asin</RootNamespace>
     <PackageId>Asin</PackageId>
-    <VersionPrefix>0.2.0</VersionPrefix>
+    <VersionPrefix>0.3.0</VersionPrefix>
     <Title>Asin .NET SDK</Title>
     <Authors>Asin</Authors>
     <Company>Asin</Company>

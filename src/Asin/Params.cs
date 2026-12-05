@@ -281,7 +281,7 @@ public sealed class UpdateProductParams : IAsinParams
     public bool? AlertOnDrop { get; init; }
 
     /// <summary>
-    /// Stop checking (and charging) for now; false resumes
+    /// Stop checking (and charging) for now; false resumes, unless our team paused it (paused_by_team)
     /// </summary>
     public bool? Paused { get; init; }
 

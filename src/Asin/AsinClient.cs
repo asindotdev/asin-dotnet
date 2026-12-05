@@ -18,7 +18,7 @@ public sealed partial class AsinClient : IDisposable
     public const string ApiKeyEnvironmentVariable = "ASIN_API_KEY";
 
     /// <summary>SDK version sent in the User-Agent header.</summary>
-    public const string Version = "0.2.0";
+    public const string Version = "0.3.0";
 
     /// <summary>Default client-side deadline per request.</summary>
     public static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(120);
